@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treasury Yield Dashboard</title>
+<!-- Add to Home Screen on iOS: opens full-screen with its own icon -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treasury">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAACx0lEQVR42u3dwU3rQBiF0cRKE5kNTdALK+iAaugAVumFJqjErCwhhEgg8XjmzjkN8BQ+Xf0hjt6+lOO8gxCTlwBBg6BB0CBoBA2CBkGDoEHQCBoEDYIGQYOgETQIGgQNggZBI2gQNAgaBA2CRtAgaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgGcfd83vVn3fwktN7xF/tSzlOPgVsHfHHy72FxhJbaJqNuMZKW2iBng2vxSUWNBdH2lPA3/mznZijfq6gxRxF0GKO+jcImijeFFrnKnywQvdqRSxo6xwVsaCFHBWxoIUcFbGghRwVsaCFHBmzoIUcFbOghRwV827nk0IxB8VsoQcOeYn1kuehe+IbK4OGnMpCD3JWpIcsaIssaPqJebSQBS1kQdNuzKOHvPB3aDFbaNqIWciCjohZyE4OMVtonBgWGjFbaDELGUGL2cmBe9lCi1nMghazmJ0c7mUEvfESi1nQcSGL2Q0tZgQtZicH7mULjZjFPMg6i1nQlhlBixlBV3gziKDFjKC9EUTQljnKQcg+CbTQYhazoAWNk6OLmIUs6G5jFq+gY1ZZzG5oMSNoMePkcC+TvNBiFrSYxezkcC9joRE0ffq/K2udaXah/xqnmGn+5Lg0UjFza6s9Prr47XloXSJo6P7kAEGDoEHQCBoEDdVVex766fHBqz2417eThQZBI2gQNDTGsxxYaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgQdAgaAQNggZBg6BB0AgaBA2b+PQIiSAMFqdOBgAAAABJRU5ErkJggg==">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAACx0lEQVR42u3dwU3rQBiF0cRKE5kNTdALK+iAaugAVumFJqjErCwhhEgg8XjmzjkN8BQ+Xf0hjt6+lOO8gxCTlwBBg6BB0CBoBA2CBkGDoEHQCBoEDYIGQYOgETQIGgQNggZBI2gQNAgaBA2CRtAgaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgGcfd83vVn3fwktN7xF/tSzlOPgVsHfHHy72FxhJbaJqNuMZKW2iBng2vxSUWNBdH2lPA3/mznZijfq6gxRxF0GKO+jcImijeFFrnKnywQvdqRSxo6xwVsaCFHBWxoIUcFbGghRwVsaCFHBmzoIUcFbOghRwV827nk0IxB8VsoQcOeYn1kuehe+IbK4OGnMpCD3JWpIcsaIssaPqJebSQBS1kQdNuzKOHvPB3aDFbaNqIWciCjohZyE4OMVtonBgWGjFbaDELGUGL2cmBe9lCi1nMghazmJ0c7mUEvfESi1nQcSGL2Q0tZgQtZicH7mULjZjFPMg6i1nQlhlBixlBV3gziKDFjKC9EUTQljnKQcg+CbTQYhazoAWNk6OLmIUs6G5jFq+gY1ZZzG5oMSNoMePkcC+TvNBiFrSYxezkcC9joRE0ffq/K2udaXah/xqnmGn+5Lg0UjFza6s9Prr47XloXSJo6P7kAEGDoEHQCBoEDdVVex766fHBqz2417eThQZBI2gQNDTGsxxYaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgQdAgaAQNggZBg6BB0AgaBA2b+PQIiSAMFqdOBgAAAABJRU5ErkJggg==">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7f7f5; --surface-1:#fcfcfb; --surface-2:#f0efec; --border:#dedcd6;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#84837c;
+  --up:#c0322f; --down:#1a6d3f; --flat:#84837c;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#eda100; --series-5:#e87ba4;
+  --grid:#e7e5df; --accent:#2a78d6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#121211; --surface-1:#1a1a19; --surface-2:#232321; --border:#383835;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8f8e85;
+    --up:#e66767; --down:#4caf7d; --flat:#8f8e85;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500; --series-5:#d55181;
+    --grid:#2e2e2b; --accent:#3987e5;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121211; --surface-1:#1a1a19; --surface-2:#232321; --border:#383835;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8f8e85;
+  --up:#e66767; --down:#4caf7d; --flat:#8f8e85;
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500; --series-5:#d55181;
+  --grid:#2e2e2b; --accent:#3987e5;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--text-primary);
+  font:14px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.wrap{
+  max-width:1120px;margin:0 auto;padding-block:28px;
+  padding-left:max(16px, env(safe-area-inset-left));
+  padding-right:max(16px, env(safe-area-inset-right));
+}
+h1{font-size:22px;font-weight:650;margin:0;letter-spacing:-0.01em}
+h2{font-size:13px;font-weight:650;margin:0 0 10px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-secondary)}
+.sub{color:var(--text-secondary);font-size:13px;margin:4px 0 0}
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{
+  font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-1);
+  border:1px solid var(--border);border-radius:7px;padding:7px 12px;cursor:pointer;
+  white-space:nowrap;
+}
+button:hover{background:var(--surface-2)}
+button:disabled{opacity:.55;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:550}
+button.primary:hover{filter:brightness(1.06)}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:var(--surface-1)}
+.seg button{border:0;border-radius:0;padding:6px 11px;background:transparent}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:550}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:18px}
+.tablewrap{overflow-x:auto;margin:0 -4px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums;min-width:560px}
+th,td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border)}
+th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border)}
+/* The tenor column stays put while the numbers scroll sideways on a phone. */
+th:first-child,td:first-child{
+  text-align:left;font-weight:550;
+  position:sticky;left:0;z-index:1;background:var(--surface-1);
+}
+tbody tr:last-child td{border-bottom:0}
+.lvl{font-weight:650;font-size:15px}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+.rangecell{min-width:150px;width:170px}
+.groupstart{border-left:1px solid var(--border)}
+.rangebar{position:relative;height:6px;border-radius:3px;background:var(--surface-2);margin:0}
+.rangebar i{position:absolute;top:-3px;width:2px;height:12px;border-radius:1px;background:var(--accent)}
+.rangelabels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);margin-top:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.legend button{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:12.5px}
+.legend button[aria-pressed="false"]{opacity:.45}
+.swatch{width:10px;height:10px;border-radius:3px;flex:none}
+.chartrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:12px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.gridline{stroke:var(--grid);stroke-width:1}
+.axistext{fill:var(--text-muted);font-size:11px}
+.serieslabel{font-size:11px;font-weight:600}
+.tip{
+  position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);
+  border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.13);
+  z-index:5;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .08s
+}
+.tip b{font-weight:650}
+.tip .row{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:3px}
+.tip .nm{display:flex;gap:6px;align-items:center;color:var(--text-secondary)}
+.small{font-size:12px;color:var(--text-secondary)}
+.note{font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.55}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){ .grid2{grid-template-columns:1fr} }
+
+/* Touch devices get bigger targets regardless of width - an iPad in landscape is
+   still a finger. */
+@media (pointer: coarse){
+  button{min-height:42px}
+  .seg button{min-height:42px;padding-left:14px;padding-right:14px}
+  .legend button{min-height:38px}
+}
+
+/* ---- phone layout ---- */
+@media (max-width:640px){
+  .wrap{padding-block:18px}
+  h1{font-size:19px}
+  header.top{gap:10px;margin-bottom:14px}
+  .controls{width:100%}
+  th:first-child,td:first-child{border-right:1px solid var(--border)}
+  .card{padding:13px 12px;border-radius:10px;margin-bottom:14px}
+  button{padding:9px 12px;min-height:40px}
+  .seg button{min-height:40px;padding:8px 12px}
+  table{min-width:520px}
+  th,td{padding:8px 8px;font-size:13px}
+  th{font-size:10px}
+  .lvl{font-size:14px}
+  .rangecell{min-width:118px;width:124px}
+  .legend button{min-height:36px}
+  .chartrow{gap:8px}
+  footer{font-size:11.5px}
+  .tablewrap{position:relative}
+  .tablewrap::after{
+    content:"Swipe the table sideways for the rest of the columns";
+    display:block;position:sticky;left:0;
+    font-size:11px;color:var(--text-muted);padding:7px 4px 0;
+  }
+}
+#status{font-size:12.5px;color:var(--text-secondary);min-height:18px}
+.err{color:var(--up);font-weight:550}
+footer{color:var(--text-muted);font-size:12px;margin-top:8px;padding-bottom:20px;line-height:1.6}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>Treasury Yield Dashboard</h1>
+    <p class="sub" id="asof">Loading&hellip;</p>
+  </div>
+  <div class="controls">
+    <button id="refresh" class="primary">Refresh</button>
+    <button id="csv">Download CSV</button>
+    <button id="theme" title="Toggle light / dark">Theme</button>
+  </div>
+</header>
+
+<div id="status"></div>
+
+<section class="card">
+  <h2>Nominal par yields &mdash; change in basis points</h2>
+  <div class="tablewrap"><table id="tbl-nom"></table></div>
+</section>
+
+<section class="card">
+  <h2>Real (TIPS) yields &amp; breakeven inflation</h2>
+  <div class="tablewrap"><table id="tbl-real"></table></div>
+  <p class="note">Breakeven = nominal &minus; real at the same maturity: the average inflation rate that would make TIPS and nominal Treasuries break even. Treasury does not publish a 2&#8209;year real curve, so there is no 2&#8209;year TIPS or breakeven row.</p>
+</section>
+
+<section class="card">
+  <h2>Curve spreads &mdash; basis points</h2>
+  <div class="tablewrap"><table id="tbl-spread"></table></div>
+</section>
+
+<section class="card">
+  <div class="chartrow">
+    <h2 style="margin:0">History</h2>
+    <div class="controls">
+      <div class="seg" id="mode">
+        <button data-mode="nominal" aria-pressed="true">Nominal</button>
+        <button data-mode="real" aria-pressed="false">Real (TIPS)</button>
+        <button data-mode="breakeven" aria-pressed="false">Breakeven</button>
+      </div>
+      <div class="seg" id="range">
+        <button data-months="3" aria-pressed="false">3M</button>
+        <button data-months="6" aria-pressed="false">6M</button>
+        <button data-months="12" aria-pressed="true">1Y</button>
+        <button data-months="36" aria-pressed="false">3Y</button>
+        <button data-months="0" aria-pressed="false">Max</button>
+      </div>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div id="hist-host" style="position:relative"><svg id="hist" viewBox="0 0 900 380" preserveAspectRatio="xMidYMid meet"></svg><div class="tip" id="hist-tip"></div></div>
+</section>
+
+<section class="card">
+  <h2>Yield curve &mdash; latest vs. 1 month and 1 year ago</h2>
+  <div class="grid2">
+    <div><svg id="curve-nom" viewBox="0 0 430 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div><svg id="curve-real" viewBox="0 0 430 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+  </div>
+</section>
+
+<footer>
+  Source: U.S. Department of the Treasury &mdash; Daily Treasury Par Yield Curve Rates and Daily Treasury Par Real Yield Curve Rates
+  (<a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" target="_blank" rel="noopener">source page</a>).
+  Free, public, no API key. Data refreshes on this page each time you open it, and whenever you press Refresh.
+  Treasury posts each business day at approximately 3:30 p.m. Eastern.
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+/* ============================ configuration ============================ */
+
+const BASE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv";
+const YEARS_BACK = 5;                       // how many calendar years of history to pull
+const NOM_TENORS  = ["2Y","5Y","10Y","20Y","30Y"];
+const REAL_TENORS = ["5Y","10Y","20Y","30Y"];
+const HEADER = { "3M":"3 MO", "2Y":"2 YR", "5Y":"5 YR", "10Y":"10 YR", "20Y":"20 YR", "30Y":"30 YR" };
+const SERIES_COLOR = { "2Y":"var(--series-1)", "5Y":"var(--series-2)", "10Y":"var(--series-3)",
+                       "20Y":"var(--series-4)", "30Y":"var(--series-5)" };
+const SPREADS = [
+  { key:"2s10s",  label:"2s10s",  long:"10Y", short:"2Y"  },
+  { key:"2s30s",  label:"2s30s",  long:"30Y", short:"2Y"  },
+  { key:"5s30s",  label:"5s30s",  long:"30Y", short:"5Y"  },
+  { key:"3m10y",  label:"3m10y",  long:"10Y", short:"3M"  }
+];
+const LS_KEY = "treasury-dashboard-cache-v1";
+
+/* ============================ pure helpers ============================ */
+
+/** RFC-4180-ish CSV parser. Returns array of string arrays; blank lines dropped. */
+function parseCSV(text){
+  const rows = []; let field = "", row = [], inQuotes = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (inQuotes){
+      if (c === '"'){ if (text[i+1] === '"'){ field += '"'; i++; } else inQuotes = false; }
+      else field += c;
+    } else if (c === '"') inQuotes = true;
+    else if (c === ','){ row.push(field); field = ""; }
+    else if (c === '\n'){ row.push(field); field = ""; if (row.some(v => v.trim() !== "")) rows.push(row); row = []; }
+    else if (c !== '\r') field += c;
+  }
+  row.push(field);
+  if (row.some(v => v.trim() !== "")) rows.push(row);
+  return rows;
+}
+
+/** "09/10/2026" -> "2026-09-10"; anything else -> null. */
+function toISO(s){
+  const m = String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m ? `${m[3]}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}` : null;
+}
+
+/** Turn one Treasury CSV into { "YYYY-MM-DD": { "10 YR": 4.95, ... } }, keyed by header NAME. */
+function csvToRecords(text){
+  const rows = parseCSV(text);
+  if (!rows.length) return {};
+  const header = rows[0].map(h => h.trim().toUpperCase().replace(/\s+/g," "));
+  const out = {};
+  for (const r of rows.slice(1)){
+    const iso = toISO(r[0]);
+    if (!iso) continue;
+    const rec = {};
+    for (let i = 1; i < header.length; i++){
+      const v = parseFloat(r[i]);
+      if (Number.isFinite(v)) rec[header[i]] = v;
+    }
+    out[iso] = rec;
+  }
+  return out;
+}
+
+/** Extract one tenor as an ascending [ [iso, value], ... ] series. */
+function toSeries(records, dates, tenor){
+  const key = HEADER[tenor];
+  const out = [];
+  for (const d of dates){
+    const v = records[d] ? records[d][key] : undefined;
+    if (Number.isFinite(v)) out.push([d, v]);
+  }
+  return out;
+}
+
+/** Calendar-shift an ISO date. Uses UTC so there is no DST drift. */
+function shiftISO(iso, { days = 0, months = 0, years = 0 }){
+  const d = new Date(iso + "T00:00:00Z");
+  if (years)  d.setUTCFullYear(d.getUTCFullYear() + years);
+  if (months) d.setUTCMonth(d.getUTCMonth() + months);
+  if (days)   d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0,10);
+}
+
+/** Last observation on or before `iso` (series must be ascending). Binary search. */
+function asOf(series, iso){
+  let lo = 0, hi = series.length - 1, best = null;
+  while (lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if (series[mid][0] <= iso){ best = series[mid]; lo = mid + 1; }
+    else hi = mid - 1;
+  }
+  return best;
+}
+
+const bp = (a, b) => (a == null || b == null) ? null : Math.round((a - b) * 10000) / 100;
+
+/** Level + standard change windows + trailing-52-week range for one series. */
+function computeStats(series){
+  if (!series || series.length === 0) return null;
+  const last = series[series.length - 1];
+  const [date, level] = last;
+  const prev = series.length > 1 ? series[series.length - 2] : null;
+  const at = spec => { const p = asOf(series, shiftISO(date, spec)); return p ? p[1] : null; };
+  const prevYearEnd = asOf(series, `${Number(date.slice(0,4)) - 1}-12-31`);
+  const window52 = series.filter(p => p[0] >= shiftISO(date, { years:-1 })).map(p => p[1]);
+  return {
+    date, level,
+    d1:  bp(level, prev ? prev[1] : null),
+    w1:  bp(level, at({ days:-7 })),
+    m1:  bp(level, at({ months:-1 })),
+    m3:  bp(level, at({ months:-3 })),
+    ytd: bp(level, prevYearEnd ? prevYearEnd[1] : null),
+    y1:  bp(level, at({ years:-1 })),
+    lo52: window52.length ? Math.min(...window52) : null,
+    hi52: window52.length ? Math.max(...window52) : null
+  };
+}
+
+/** Pointwise a - b over the dates both series share. */
+function diffSeries(a, b){
+  const mb = new Map(b);
+  const out = [];
+  for (const [d, v] of a){
+    const w = mb.get(d);
+    if (Number.isFinite(w)) out.push([d, Math.round((v - w) * 1e6) / 1e6]);
+  }
+  return out;
+}
+
+/** Build every series the dashboard shows from the two raw record sets. */
+function buildModel(nomRecords, realRecords){
+  const nomDates  = Object.keys(nomRecords).sort();
+  const realDates = Object.keys(realRecords).sort();
+  const nominal = {}, real = {}, breakeven = {}, spreads = {};
+  for (const t of [...NOM_TENORS, "3M"]) nominal[t] = toSeries(nomRecords, nomDates, t);
+  for (const t of REAL_TENORS)           real[t]    = toSeries(realRecords, realDates, t);
+  for (const t of REAL_TENORS)           breakeven[t] = diffSeries(nominal[t], real[t]);
+  for (const s of SPREADS)               spreads[s.key] = diffSeries(nominal[s.long], nominal[s.short]);
+  const asOfDate = nomDates.length ? nomDates[nomDates.length - 1] : null;
+  return { nominal, real, breakeven, spreads, asOfDate,
+           nomDates, realDates,
+           stats: {
+             nominal:   mapVals(nominal,   computeStats),
+             real:      mapVals(real,      computeStats),
+             breakeven: mapVals(breakeven, computeStats),
+             spreads:   mapVals(spreads,   computeStats)
+           } };
+}
+function mapVals(obj, fn){ const o = {}; for (const k in obj) o[k] = fn(obj[k]); return o; }
+
+/* ============================ data loading ============================ */
+
+function yearsToFetch(){
+  const y = new Date().getFullYear();
+  const out = [];
+  for (let i = YEARS_BACK - 1; i >= 0; i--) out.push(y - i);
+  return out;
+}
+
+function urlFor(type, year, bust){
+  return `${BASE}/${year}/all?type=${type}&field_tdr_date_value=${year}&page&_format=csv`
+       + (bust ? `&_=${bust}` : "");
+}
+
+async function fetchType(type, bust){
+  const years = yearsToFetch();
+  const texts = await Promise.all(years.map(async y => {
+    try {
+      const res = await fetch(urlFor(type, y, bust), { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    } catch (err){
+      // A single missing year should not sink the whole dashboard.
+      console.warn(`Could not load ${type} ${y}:`, err);
+      return "";
+    }
+  }));
+  const merged = {};
+  for (const t of texts) Object.assign(merged, csvToRecords(t));
+  return merged;
+}
+
+async function loadAll(){
+  const bust = Date.now();
+  const [nom, real] = await Promise.all([
+    fetchType("daily_treasury_yield_curve", bust),
+    fetchType("daily_treasury_real_yield_curve", bust)
+  ]);
+  if (!Object.keys(nom).length) throw new Error("No nominal yield data returned.");
+  return { nom, real };
+}
+
+/* ============================ formatting ============================ */
+
+const fmtPct = v => (v == null || !Number.isFinite(v)) ? "&ndash;" : v.toFixed(2) + "%";
+const fmtLvl = v => (v == null || !Number.isFinite(v)) ? "&ndash;" : v.toFixed(2);
+function fmtBp(v){
+  if (v == null || !Number.isFinite(v)) return '<span class="flat">&ndash;</span>';
+  const r = Math.round(v);
+  const cls = r > 0 ? "up" : r < 0 ? "down" : "flat";
+  const sign = r > 0 ? "+" : r < 0 ? "−" : "";
+  return `<span class="${cls}">${sign}${Math.abs(r)}</span>`;
+}
+function fmtDate(iso){
+  if (!iso) return "";
+  const d = new Date(iso + "T00:00:00Z");
+  return d.toLocaleDateString("en-US", { timeZone:"UTC", year:"numeric", month:"long", day:"numeric" });
+}
+function rangeCell(s){
+  if (!s || s.lo52 == null || s.hi52 == null) return "";
+  const span = s.hi52 - s.lo52;
+  const pos = span > 0 ? ((s.level - s.lo52) / span) * 100 : 50;
+  return `<div class="rangebar"><i style="left:calc(${pos.toFixed(1)}% - 1px)"></i></div>
+          <div class="rangelabels"><span>${s.lo52.toFixed(2)}</span><span>${s.hi52.toFixed(2)}</span></div>`;
+}
+
+/* ============================ tables ============================ */
+
+function renderNominalTable(model){
+  const head = `<thead><tr><th>Tenor</th><th>Yield</th><th>1D</th><th>1W</th><th>1M</th><th>3M</th>
+    <th>YTD</th><th>1Y</th><th class="rangecell">52-week range</th></tr></thead>`;
+  const rows = NOM_TENORS.map(t => {
+    const s = model.stats.nominal[t];
+    if (!s) return "";
+    return `<tr><td>${t}</td><td class="lvl">${fmtPct(s.level)}</td>
+      <td>${fmtBp(s.d1)}</td><td>${fmtBp(s.w1)}</td><td>${fmtBp(s.m1)}</td><td>${fmtBp(s.m3)}</td>
+      <td>${fmtBp(s.ytd)}</td><td>${fmtBp(s.y1)}</td>
+      <td class="rangecell">${rangeCell(s)}</td></tr>`;
+  }).join("");
+  document.getElementById("tbl-nom").innerHTML = head + `<tbody>${rows}</tbody>`;
+}
+
+function renderRealTable(model){
+  const head = `<thead><tr><th>Tenor</th>
+    <th>Real yield</th><th>1D</th><th>1M</th><th>YTD</th><th>1Y</th>
+    <th class="groupstart">Breakeven</th><th>1D</th><th>1M</th><th>YTD</th><th>1Y</th></tr></thead>`;
+  const rows = REAL_TENORS.map(t => {
+    const r = model.stats.real[t], b = model.stats.breakeven[t];
+    if (!r) return "";
+    return `<tr><td>${t}</td>
+      <td class="lvl">${fmtPct(r.level)}</td><td>${fmtBp(r.d1)}</td><td>${fmtBp(r.m1)}</td>
+      <td>${fmtBp(r.ytd)}</td><td>${fmtBp(r.y1)}</td>
+      <td class="lvl groupstart">${b ? fmtPct(b.level) : "&ndash;"}</td>
+      <td>${fmtBp(b && b.d1)}</td><td>${fmtBp(b && b.m1)}</td>
+      <td>${fmtBp(b && b.ytd)}</td><td>${fmtBp(b && b.y1)}</td></tr>`;
+  }).join("");
+  document.getElementById("tbl-real").innerHTML = head + `<tbody>${rows}</tbody>`;
+}
+
+function renderSpreadTable(model){
+  const head = `<thead><tr><th>Spread</th><th>Level (bp)</th><th>1D</th><th>1W</th><th>1M</th>
+    <th>3M</th><th>YTD</th><th>1Y</th></tr></thead>`;
+  const rows = SPREADS.map(sp => {
+    const s = model.stats.spreads[sp.key];
+    if (!s) return "";
+    const lvl = Math.round(s.level * 100);
+    return `<tr><td>${sp.label} <span class="small">(${sp.long}&minus;${sp.short})</span></td>
+      <td class="lvl">${lvl > 0 ? "+" : lvl < 0 ? "−" : ""}${Math.abs(lvl)}</td>
+      <td>${fmtBp(s.d1)}</td><td>${fmtBp(s.w1)}</td><td>${fmtBp(s.m1)}</td>
+      <td>${fmtBp(s.m3)}</td><td>${fmtBp(s.ytd)}</td><td>${fmtBp(s.y1)}</td></tr>`;
+  }).join("");
+  document.getElementById("tbl-spread").innerHTML = head + `<tbody>${rows}</tbody>`;
+}
+
+/* ============================ charts (hand-rolled SVG) ============================ */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+function el(name, attrs, parent){
+  const n = document.createElementNS(SVG_NS, name);
+  for (const k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function niceTicks(min, max, count){
+  if (!(max > min)) { const c = min || 0; return [c - 0.1, c, c + 0.1]; }
+  const mag = Math.pow(10, Math.floor(Math.log10((max - min) / count)));
+  // Pick the "nice" step whose tick count lands closest to `count` - picking the
+  // first step >= the raw interval overshoots and leaves only two gridlines.
+  let best = null;
+  for (const mult of [1, 2, 2.5, 5, 10, 20]){
+    const step = mult * mag;
+    const n = Math.floor(max / step + 1e-9) - Math.ceil(min / step - 1e-9) + 1;
+    if (n < 3) continue;
+    const score = Math.abs(n - count);
+    if (!best || score < best.score) best = { step, score };
+  }
+  const step = best ? best.step : (max - min) / count;
+  const out = [];
+  for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + 1e-9; v += step)
+    out.push(Math.round(v * 1e6) / 1e6);
+  return out;
+}
+
+/** Charts get a taller, tighter frame on a phone so the plot isn't a letterbox slit. */
+function histLayout(){
+  return window.innerWidth < 640
+    ? { w:420, h:340, ml:40, mr:42, mt:12, mb:28, xticks:4 }
+    : { w:900, h:380, ml:46, mr:56, mt:14, mb:30, xticks:6 };
+}
+
+function drawHistory(model, mode, months, visible){
+  const svg = document.getElementById("hist");
+  const HIST = histLayout();
+  svg.setAttribute("viewBox", `0 0 ${HIST.w} ${HIST.h}`);
+  svg.innerHTML = "";
+  const bank = model[mode];
+  const tenors = (mode === "nominal" ? NOM_TENORS : REAL_TENORS).filter(t => visible[t] !== false);
+  const end = model.asOfDate;
+  const startISO = months > 0 ? shiftISO(end, { months: -months }) : "0000-01-01";
+
+  const data = tenors.map(t => ({ t, pts: (bank[t] || []).filter(p => p[0] >= startISO) }))
+                     .filter(d => d.pts.length > 1);
+  if (!data.length){
+    el("text", { x:HIST.w/2, y:HIST.h/2, "text-anchor":"middle", class:"axistext" }, svg)
+      .textContent = "No series selected.";
+    return;
+  }
+
+  const xs = data.flatMap(d => d.pts.map(p => Date.parse(p[0] + "T00:00:00Z")));
+  const ys = data.flatMap(d => d.pts.map(p => p[1]));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pad = (y1 - y0) * 0.12 || 0.1;
+  y0 -= pad; y1 += pad;
+
+  const px = t => HIST.ml + ((t - x0) / (x1 - x0 || 1)) * (HIST.w - HIST.ml - HIST.mr);
+  const py = v => HIST.mt + (1 - (v - y0) / (y1 - y0 || 1)) * (HIST.h - HIST.mt - HIST.mb);
+
+  for (const v of niceTicks(y0, y1, 5)){
+    el("line", { x1:HIST.ml, x2:HIST.w - HIST.mr, y1:py(v), y2:py(v), class:"gridline" }, svg);
+    el("text", { x:HIST.ml - 8, y:py(v) + 4, "text-anchor":"end", class:"axistext" }, svg)
+      .textContent = v.toFixed(2) + "%";
+  }
+  const spanDays = (x1 - x0) / 86400000;
+  const tickCount = HIST.xticks;
+  for (let i = 0; i <= tickCount; i++){
+    const t = x0 + (i / tickCount) * (x1 - x0);
+    const d = new Date(t);
+    const label = spanDays > 400
+      ? d.toLocaleDateString("en-US", { timeZone:"UTC", month:"short", year:"2-digit" })
+      : d.toLocaleDateString("en-US", { timeZone:"UTC", month:"short", day:"numeric" });
+    el("text", { x:px(t), y:HIST.h - 10, "text-anchor":"middle", class:"axistext" }, svg).textContent = label;
+  }
+
+  for (const d of data){
+    const path = d.pts.map((p, i) =>
+      (i ? "L" : "M") + px(Date.parse(p[0] + "T00:00:00Z")).toFixed(1) + " " + py(p[1]).toFixed(1)).join(" ");
+    el("path", { d:path, fill:"none", stroke:SERIES_COLOR[d.t], "stroke-width":2,
+                 "stroke-linejoin":"round", "stroke-linecap":"round" }, svg);
+  }
+  // direct labels at the right end (identity never rests on color alone)
+  const labels = data.map(d => ({ t:d.t, y:py(d.pts[d.pts.length - 1][1]) }))
+                     .sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++)
+    if (labels[i].y - labels[i-1].y < 13) labels[i].y = labels[i-1].y + 13;
+  for (const L of labels)
+    el("text", { x:HIST.w - HIST.mr + 8, y:L.y + 4, class:"serieslabel", fill:SERIES_COLOR[L.t] }, svg)
+      .textContent = L.t;
+
+  attachCrosshair(svg, data, px, py, x0, x1, HIST);
+}
+
+function attachCrosshair(svg, data, px, py, x0, x1, HIST){
+  const tip = document.getElementById("hist-tip");
+  const host = document.getElementById("hist-host");
+  const line = el("line", { y1:HIST.mt, y2:HIST.h - HIST.mb, class:"gridline",
+                            stroke:"var(--text-muted)", "stroke-dasharray":"3 3", opacity:0 }, svg);
+  const dots = data.map(d => el("circle", { r:4.5, fill:SERIES_COLOR[d.t], stroke:"var(--surface-1)",
+                                            "stroke-width":2, opacity:0 }, svg));
+  // touch-action:pan-y lets a vertical swipe scroll the page while a
+  // horizontal drag scrubs the chart.
+  const hit = el("rect", { x:HIST.ml, y:HIST.mt, width:HIST.w - HIST.ml - HIST.mr,
+                           height:HIST.h - HIST.mt - HIST.mb, fill:"transparent",
+                           style:"touch-action:pan-y" }, svg);
+
+  function hide(){ line.setAttribute("opacity", 0); dots.forEach(c => c.setAttribute("opacity", 0)); tip.style.opacity = 0; }
+  function move(ev){
+    const box = svg.getBoundingClientRect();
+    const sx = (ev.clientX - box.left) / box.width * HIST.w;
+    const frac = (sx - HIST.ml) / (HIST.w - HIST.ml - HIST.mr);
+    const target = x0 + Math.min(1, Math.max(0, frac)) * (x1 - x0);
+    let shown = null, rows = "";
+    data.forEach((d, i) => {
+      let best = d.pts[0], bestGap = Infinity;
+      for (const p of d.pts){
+        const gap = Math.abs(Date.parse(p[0] + "T00:00:00Z") - target);
+        if (gap < bestGap){ bestGap = gap; best = p; }
+      }
+      shown = shown || best[0];
+      dots[i].setAttribute("cx", px(Date.parse(best[0] + "T00:00:00Z")));
+      dots[i].setAttribute("cy", py(best[1]));
+      dots[i].setAttribute("opacity", 1);
+      rows += `<div class="row"><span class="nm"><span class="swatch" style="background:${SERIES_COLOR[d.t]}"></span>${d.t}</span><b>${best[1].toFixed(2)}%</b></div>`;
+    });
+    if (!shown) return;
+    const lx = px(Date.parse(shown + "T00:00:00Z"));
+    line.setAttribute("x1", lx); line.setAttribute("x2", lx); line.setAttribute("opacity", 1);
+    tip.innerHTML = `<b>${fmtDate(shown)}</b>${rows}`;
+    tip.style.opacity = 1;
+    const hostBox = host.getBoundingClientRect();
+    const relX = ev.clientX - hostBox.left;
+    tip.style.left = Math.min(hostBox.width - tip.offsetWidth - 6, Math.max(6, relX + 14)) + "px";
+    tip.style.top = Math.max(6, ev.clientY - hostBox.top - tip.offsetHeight - 12) + "px";
+  }
+  let dragging = false;
+  hit.addEventListener("pointerdown", ev => {
+    dragging = true;
+    try { hit.setPointerCapture(ev.pointerId); } catch (e) {}
+    move(ev);
+  });
+  hit.addEventListener("pointermove", ev => {
+    if (ev.pointerType === "mouse" || dragging) move(ev);
+  });
+  const release = () => { dragging = false; };
+  hit.addEventListener("pointerup", release);
+  hit.addEventListener("pointercancel", () => { release(); hide(); });
+  // On a mouse the readout follows the cursor and clears on exit. After a touch
+  // it stays put, so the numbers are still there once your finger is out of the way.
+  hit.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") hide(); });
+  svg.addEventListener("mouseleave", hide);
+}
+
+const CV = { w:430, h:300, ml:44, mr:18, mt:22, mb:34 };
+
+function drawCurve(svgId, title, bank, tenors, asOfDate){
+  const svg = document.getElementById(svgId);
+  svg.innerHTML = "";
+  const snaps = [
+    { label:"Latest",      iso: asOfDate,                                     color:"var(--series-1)", width:2.5 },
+    { label:"1 month ago", iso: shiftISO(asOfDate, { months:-1 }),            color:"var(--series-2)", width:2 },
+    { label:"1 year ago",  iso: shiftISO(asOfDate, { years:-1 }),             color:"var(--series-3)", width:2 }
+  ].map(s => ({
+    ...s,
+    pts: tenors.map((t, i) => { const p = asOf(bank[t] || [], s.iso); return p ? [i, p[1]] : null; })
+               .filter(Boolean)
+  })).filter(s => s.pts.length > 1);
+
+  el("text", { x:CV.ml, y:12, class:"axistext", "font-weight":600, fill:"var(--text-secondary)" }, svg)
+    .textContent = title;
+  if (!snaps.length) return;
+
+  const ys = snaps.flatMap(s => s.pts.map(p => p[1]));
+  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pad = (y1 - y0) * 0.15 || 0.1;
+  y0 -= pad; y1 += pad;
+  const px = i => CV.ml + (tenors.length > 1 ? i / (tenors.length - 1) : 0.5) * (CV.w - CV.ml - CV.mr);
+  const py = v => CV.mt + (1 - (v - y0) / (y1 - y0 || 1)) * (CV.h - CV.mt - CV.mb);
+
+  for (const v of niceTicks(y0, y1, 4)){
+    el("line", { x1:CV.ml, x2:CV.w - CV.mr, y1:py(v), y2:py(v), class:"gridline" }, svg);
+    el("text", { x:CV.ml - 8, y:py(v) + 4, "text-anchor":"end", class:"axistext" }, svg)
+      .textContent = v.toFixed(2) + "%";
+  }
+  tenors.forEach((t, i) =>
+    el("text", { x:px(i), y:CV.h - 16, "text-anchor":"middle", class:"axistext" }, svg).textContent = t);
+
+  for (const s of snaps){
+    el("path", { d:s.pts.map((p, i) => (i ? "L" : "M") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1)).join(" "),
+                 fill:"none", stroke:s.color, "stroke-width":s.width,
+                 "stroke-linejoin":"round", "stroke-linecap":"round" }, svg);
+    for (const p of s.pts)
+      el("circle", { cx:px(p[0]), cy:py(p[1]), r:3.5, fill:s.color,
+                     stroke:"var(--surface-1)", "stroke-width":2 }, svg);
+  }
+  // inline legend along the bottom
+  let lx = CV.ml;
+  for (const s of snaps){
+    el("rect", { x:lx, y:CV.h - 8, width:10, height:3, rx:1.5, fill:s.color }, svg);
+    const txt = el("text", { x:lx + 15, y:CV.h - 4, class:"axistext" }, svg);
+    txt.textContent = s.label;
+    lx += 22 + s.label.length * 5.6;
+  }
+}
+
+/* ============================ legend & state ============================ */
+
+const state = { model:null, mode:"nominal", months:12, visible:{} };
+
+function renderLegend(){
+  const tenors = state.mode === "nominal" ? NOM_TENORS : REAL_TENORS;
+  const host = document.getElementById("legend");
+  host.innerHTML = tenors.map(t =>
+    `<button data-tenor="${t}" aria-pressed="${state.visible[t] !== false}">
+       <span class="swatch" style="background:${SERIES_COLOR[t]}"></span>${t}</button>`).join("");
+  host.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const t = b.dataset.tenor;
+    const on = state.visible[t] !== false;
+    const others = tenors.filter(x => x !== t).some(x => state.visible[x] !== false);
+    if (on && !others) return;               // never leave the chart empty
+    state.visible[t] = !on;
+    b.setAttribute("aria-pressed", String(!on));
+    redrawHistory();
+  }));
+}
+function redrawHistory(){
+  if (state.model) drawHistory(state.model, state.mode, state.months, state.visible);
+}
+
+/* ============================ render & load ============================ */
+
+function render(model){
+  state.model = model;
+  document.getElementById("asof").innerHTML =
+    `Data as of <b>${fmtDate(model.asOfDate)}</b> &middot; Treasury par yield curves`;
+  renderNominalTable(model);
+  renderRealTable(model);
+  renderSpreadTable(model);
+  renderLegend();
+  redrawHistory();
+  drawCurve("curve-nom",  "Nominal par yield curve", model.nominal, NOM_TENORS,  model.asOfDate);
+  drawCurve("curve-real", "Real (TIPS) yield curve", model.real,    REAL_TENORS, model.asOfDate);
+}
+
+function setStatus(msg, isError){
+  const n = document.getElementById("status");
+  n.innerHTML = msg ? (isError ? `<span class="err">${msg}</span>` : msg) : "";
+}
+
+function saveCache(raw){
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ at:Date.now(), raw })); } catch (e) {}
+}
+function loadCache(){
+  try {
+    const s = localStorage.getItem(LS_KEY);
+    if (!s) return null;
+    const o = JSON.parse(s);
+    return (o && o.raw && o.raw.nom) ? o : null;
+  } catch (e) { return null; }
+}
+
+async function refresh(){
+  const btn = document.getElementById("refresh");
+  btn.disabled = true;
+  setStatus("Fetching the latest data from Treasury&hellip;");
+  try {
+    const raw = await loadAll();
+    render(buildModel(raw.nom, raw.real));
+    saveCache(raw);
+    setStatus(`Updated ${new Date().toLocaleString()}.`);
+  } catch (err){
+    console.error(err);
+    const cached = loadCache();
+    if (cached){
+      render(buildModel(cached.raw.nom, cached.raw.real));
+      setStatus(`Could not reach Treasury (${err.message}). Showing the last data saved on this computer, from ${new Date(cached.at).toLocaleString()}.`, true);
+    } else {
+      setStatus(`Could not reach Treasury (${err.message}). Check your internet connection and press Refresh.`, true);
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function downloadCSV(){
+  const m = state.model;
+  if (!m) return;
+  const dates = Array.from(new Set([
+    ...NOM_TENORS.flatMap(t => m.nominal[t].map(p => p[0])),
+    ...REAL_TENORS.flatMap(t => m.real[t].map(p => p[0]))
+  ])).sort();
+  const idx = bank => { const o = {}; for (const k in bank) o[k] = new Map(bank[k]); return o; };
+  const N = idx(m.nominal), R = idx(m.real), B = idx(m.breakeven);
+  const cols = [
+    ...NOM_TENORS.map(t => [`Nominal ${t}`, N[t]]),
+    ...REAL_TENORS.map(t => [`Real ${t}`, R[t]]),
+    ...REAL_TENORS.map(t => [`Breakeven ${t}`, B[t]])
+  ];
+  const lines = ["Date," + cols.map(c => c[0]).join(",")];
+  for (const d of dates)
+    lines.push(d + "," + cols.map(c => { const v = c[1].get(d); return Number.isFinite(v) ? v : ""; }).join(","));
+  const blob = new Blob([lines.join("\n")], { type:"text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `treasury-yields-${m.asOfDate}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ============================ wiring ============================ */
+
+document.getElementById("refresh").addEventListener("click", refresh);
+document.getElementById("csv").addEventListener("click", downloadCSV);
+document.getElementById("theme").addEventListener("click", () => {
+  const dark = getComputedStyle(document.body).backgroundColor === "rgb(18, 18, 17)";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  redrawHistory();
+  if (state.model){
+    drawCurve("curve-nom",  "Nominal par yield curve", state.model.nominal, NOM_TENORS,  state.model.asOfDate);
+    drawCurve("curve-real", "Real (TIPS) yield curve", state.model.real,    REAL_TENORS, state.model.asOfDate);
+  }
+});
+document.getElementById("mode").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  state.mode = b.dataset.mode;
+  state.visible = {};
+  document.querySelectorAll("#mode button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderLegend();
+  redrawHistory();
+});
+document.getElementById("range").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  state.months = Number(b.dataset.months);
+  document.querySelectorAll("#range button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  redrawHistory();
+});
+// Mobile Safari fires resize whenever the URL bar hides, so only redraw when the
+// width actually changed - otherwise scrolling would rebuild the chart constantly.
+let lastWidth = window.innerWidth, resizeTimer = null;
+window.addEventListener("resize", () => {
+  if (window.innerWidth === lastWidth) return;
+  lastWidth = window.innerWidth;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(redrawHistory, 120);
+});
+
+// Show cached numbers instantly, then go get fresh ones. Updating on open is the default.
+const cached = loadCache();
+if (cached){
+  try { render(buildModel(cached.raw.nom, cached.raw.real)); setStatus("Showing saved data &mdash; refreshing&hellip;"); } catch (e) {}
+}
+refresh();
+
+// exposed for automated checks
+window.__TY = { parseCSV, toISO, csvToRecords, toSeries, shiftISO, asOf, computeStats,
+                diffSeries, buildModel, niceTicks, state };
+</script>
+</body>
+</html>
