@@ -384,9 +384,12 @@ function yearsToFetch(){
   return out;
 }
 
+/* Treasury stopped sending a CORS header (Dec 2026), so browsers can no longer read its CSVs
+   directly from this page. A GitHub Action (.github/workflows/update-data.yml) downloads them
+   each weekday into data/, and the page reads those copies. BASE is kept for reference. */
+const DATA_BASE = "https://raw.githubusercontent.com/cryptoyolo7/treasury-dashboard/main/data";
 function urlFor(type, year, bust){
-  return `${BASE}/${year}/all?type=${type}&field_tdr_date_value=${year}&page&_format=csv`
-       + (bust ? `&_=${bust}` : "");
+  return `${DATA_BASE}/${type}_${year}.csv` + (bust ? `?_=${bust}` : "");
 }
 
 async function fetchType(type, bust){
@@ -769,9 +772,9 @@ async function refresh(){
     const cached = loadCache();
     if (cached){
       render(buildModel(cached.raw.nom, cached.raw.real));
-      setStatus(`Could not reach Treasury (${err.message}). Showing the last data saved on this computer, from ${new Date(cached.at).toLocaleString()}.`, true);
+      setStatus(`Could not load Treasury data (${err.message}). Showing the last data saved on this computer, from ${new Date(cached.at).toLocaleString()}.`, true);
     } else {
-      setStatus(`Could not reach Treasury (${err.message}). Check your internet connection and press Refresh.`, true);
+      setStatus(`Could not load Treasury data (${err.message}). Check your internet connection and press Refresh.`, true);
     }
   } finally {
     btn.disabled = false;
