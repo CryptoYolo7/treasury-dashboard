@@ -1,0 +1,57 @@
+name: Update Treasury data
+
+# Treasury's site no longer lets browser pages on other sites read its CSVs (no CORS header),
+# so this job downloads them on GitHub's servers and saves them in data/ for the dashboard.
+on:
+  # GitHub cron runs in UTC; times below are Eastern Standard Time (add 1 hour during daylight time).
+  # GitHub can start scheduled runs some minutes late.
+  schedule:
+    - cron: "7 15 * * 1-5"    # ~10:07am ET weekdays
+    - cron: "7 19 * * 1-5"    # ~2:07pm ET weekdays
+    - cron: "17 23 * * 1-5"   # ~6:17pm ET weekdays, after Treasury usually posts the day's curve
+    - cron: "17 3 * * 2-6"    # ~10:17pm ET, catches late postings
+  workflow_dispatch: {}       # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Treasury CSVs
+        run: |
+          set -u
+          mkdir -p data
+          BASE="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv"
+          Y=$(date -u +%Y)
+          ok=0
+          for type in daily_treasury_yield_curve daily_treasury_real_yield_curve; do
+            for year in $(seq $((Y-4)) $Y); do
+              out="data/${type}_${year}.csv"
+              # Past years never change; only fetch them if missing.
+              if [ "$year" -lt "$Y" ] && [ -s "$out" ]; then continue; fi
+              tmp=$(mktemp)
+              if curl -fsSL --retry 3 --retry-delay 5 -A "Mozilla/5.0 (treasury-dashboard updater)" \
+                   "${BASE}/${year}/all?type=${type}&field_tdr_date_value=${year}&page&_format=csv" -o "$tmp" \
+                 && head -1 "$tmp" | grep -q '^"\?Date' && [ "$(wc -l < "$tmp")" -gt 1 ]; then
+                mv "$tmp" "$out"; ok=$((ok+1)); echo "saved $out"
+              else
+                echo "::warning::could not download ${type} ${year}; keeping the previous file"
+                rm -f "$tmp"
+              fi
+            done
+          done
+          # Fail loudly if the current-year nominal file is missing entirely.
+          test -s "data/daily_treasury_yield_curve_${Y}.csv"
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Update Treasury data $(date -u +%Y-%m-%d)"
+          git push
